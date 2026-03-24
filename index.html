@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="cs" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHu. STUDIO — Manikúra, pedikúra, řasy a obočí | Vinohrady, Praha 2</title>
+  <meta name="description" content="Moderní beauty studio CHu. STUDIO v srdci Vinohrad. Manikúra, pedikúra, modelace nehtů, řasy a obočí. Precizní péče, elegantní výsledky, online rezervace přes Noonu." />
+  <link rel="icon" href="assets/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['Outfit', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            ink: '#050505',
+            surface: '#0c0c0c',
+            line: 'rgba(255,255,255,0.08)',
+            muted: '#9a9a9a',
+            accent: '#e8e4df',
+          },
+          boxShadow: {
+            soft: '0 0 0 1px rgba(255,255,255,0.06), 0 24px 48px -12px rgba(0,0,0,0.65)',
+            glow: '0 0 60px -20px rgba(255,255,255,0.12)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+    @keyframes heroIn {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-fade {
+      opacity: 0;
+      animation: heroIn 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .hero-fade:nth-child(1) { animation-delay: 0.05s; }
+    .hero-fade:nth-child(2) { animation-delay: 0.15s; }
+    .hero-fade:nth-child(3) { animation-delay: 0.25s; }
+    .hero-fade:nth-child(4) { animation-delay: 0.35s; }
+    .hero-fade:nth-child(5) { animation-delay: 0.45s; }
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .hero-bg {
+      background:
+        linear-gradient(180deg, rgba(5,5,5,0.72) 0%, rgba(5,5,5,0.88) 45%, #050505 100%),
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(255,255,255,0.08), transparent),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.04'%3E%3Cpath d='M0 60h120M60 0v120'/%3E%3C/g%3E%3C/svg%3E");
+      background-color: #080808;
+    }
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+    @keyframes qmIn {
+      from { opacity: 0; transform: scale(0.94) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .quick-menu-item {
+      opacity: 0;
+      animation: qmIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .quick-menu-item:nth-child(1) { animation-delay: 0.05s; }
+    .quick-menu-item:nth-child(2) { animation-delay: 0.1s; }
+    .quick-menu-item:nth-child(3) { animation-delay: 0.15s; }
+    .quick-menu-item:nth-child(4) { animation-delay: 0.2s; }
+    .quick-menu-item:nth-child(5) { animation-delay: 0.25s; }
+    .quick-menu-item:nth-child(6) { animation-delay: 0.3s; }
+    .qm-circle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 4.5rem;
+      height: 4.5rem;
+      border-radius: 9999px;
+      background: #000;
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #fff;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .quick-menu-item:hover .qm-circle,
+    .quick-menu-item:focus-visible .qm-circle {
+      transform: scale(1.08);
+      border-color: rgba(255,255,255,0.28);
+      box-shadow: 0 0 36px rgba(255,255,255,0.1), 0 0 0 1px rgba(255,255,255,0.06);
+    }
+    .quick-menu-item:focus-visible {
+      outline: none;
+    }
+    .quick-menu-item:focus-visible .qm-circle {
+      outline: 2px solid rgba(255,255,255,0.35);
+      outline-offset: 3px;
+    }
+    .svc-icon-ring {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 3.25rem;
+      height: 3.25rem;
+      border-radius: 9999px;
+      background: #000;
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #fff;
+      margin-bottom: 1.25rem;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .service-card:hover .svc-icon-ring {
+      transform: scale(1.05);
+      border-color: rgba(255,255,255,0.22);
+      box-shadow: 0 0 28px rgba(255,255,255,0.08);
+    }
+    .svc-icon-ring.mb-0 { margin-bottom: 0; }
+    #chu-map.leaflet-container { font-family: Outfit, system-ui, sans-serif; background: #0a0a0a; }
+    #chu-map .leaflet-control-zoom a {
+      background: #141414 !important;
+      color: #fff !important;
+      border-color: rgba(255,255,255,0.12) !important;
+    }
+    #chu-map .leaflet-control-zoom a:hover { background: #1f1f1f !important; }
+    #chu-map .leaflet-bar { border: 1px solid rgba(255,255,255,0.1) !important; box-shadow: none !important; }
+    #chu-map .leaflet-control-attribution {
+      background: rgba(10,10,10,0.92) !important;
+      color: #7a7a7a !important;
+      font-size: 10px;
+      max-width: 100%;
+    }
+    #chu-map .leaflet-control-attribution a { color: #c8c4bf; }
+    #chu-map .leaflet-popup-content-wrapper {
+      background: #121212 !important;
+      color: #eee !important;
+      border-radius: 12px !important;
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+    }
+    #chu-map .leaflet-popup-tip { background: #121212 !important; border-color: rgba(255,255,255,0.08) !important; }
+    #chu-map .leaflet-popup-content { margin: 12px 14px !important; font-size: 13px; line-height: 1.45; }
+    .chu-map-marker-wrap {
+      background: transparent !important;
+      border: none !important;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+    }
+    .chu-map-marker {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid #050505;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.35), 0 6px 20px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body class="bg-ink text-white antialiased font-sans font-light selection:bg-white/20 selection:text-white">
+
+  <!-- Nav -->
+  <header class="fixed top-0 inset-x-0 z-50 border-b border-line bg-ink/80 backdrop-blur-xl">
+    <nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 lg:px-8">
+      <a href="#domu" class="flex items-center gap-3 shrink-0 transition-opacity hover:opacity-90">
+        <img src="assets/logo.png" alt="CHu. STUDIO" width="44" height="44" decoding="async" class="h-10 w-10 rounded-full border border-white object-cover shadow-[0_0_0_1px_rgba(255,255,255,0.12)] transition duration-300 ease-out hover:scale-[1.06] hover:shadow-[0_0_28px_rgba(255,255,255,0.12)] sm:h-11 sm:w-11" />
+        <span class="font-display text-base tracking-[0.18em] text-white sm:text-lg">CHu. STUDIO</span>
+      </a>
+      <div class="hidden items-center gap-8 text-[13px] font-normal tracking-wide text-muted lg:flex">
+        <a href="#domu" class="transition hover:text-white">Domů</a>
+        <a href="#o-studiu" class="transition hover:text-white">O studiu</a>
+        <a href="#sluzby" class="transition hover:text-white">Služby</a>
+        <a href="#cenik" class="transition hover:text-white">Ceník</a>
+        <a href="#tym" class="transition hover:text-white">Tým</a>
+        <a href="#kontakt" class="transition hover:text-white">Kontakt</a>
+        <a href="#rezervace" class="transition hover:text-white">Rezervace</a>
+      </div>
+      <a href="#rezervace" class="hidden rounded-full border border-white/20 bg-white/[0.04] px-5 py-2 text-[13px] font-medium tracking-wide text-white shadow-soft transition hover:border-white/35 hover:bg-white/[0.08] hover:shadow-glow md:inline-flex">Rezervovat</a>
+      <button type="button" id="menuBtn" class="flex h-10 w-10 items-center justify-center rounded-full border border-line lg:hidden" aria-label="Menu">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </nav>
+    <div id="mobileNav" class="hidden border-t border-line bg-ink px-5 py-6 lg:hidden">
+      <div class="flex flex-col gap-4 text-sm text-muted">
+        <a href="#domu" class="mobile-link py-1 hover:text-white">Domů</a>
+        <a href="#o-studiu" class="mobile-link py-1 hover:text-white">O studiu</a>
+        <a href="#sluzby" class="mobile-link py-1 hover:text-white">Služby</a>
+        <a href="#cenik" class="mobile-link py-1 hover:text-white">Ceník</a>
+        <a href="#tym" class="mobile-link py-1 hover:text-white">Tým</a>
+        <a href="#kontakt" class="mobile-link py-1 hover:text-white">Kontakt</a>
+        <a href="#rezervace" class="mobile-link py-1 hover:text-white">Rezervace</a>
+        <a href="#rezervace" class="mt-2 inline-flex w-full items-center justify-center rounded-full border border-white/25 bg-white/[0.06] py-3 text-white">Rezervovat</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section id="domu" class="relative min-h-[100svh] flex flex-col justify-center hero-bg pt-24 pb-20 px-5 lg:px-8">
+    <div class="pointer-events-none absolute inset-0 overflow-hidden">
+      <div class="absolute -right-20 top-1/4 h-96 w-96 rounded-full bg-white/[0.03] blur-3xl"></div>
+      <div class="absolute -left-32 bottom-1/4 h-80 w-80 rounded-full bg-white/[0.02] blur-3xl"></div>
+    </div>
+    <div class="relative mx-auto max-w-4xl text-center">
+      <p class="hero-fade mb-8 text-[11px] uppercase tracking-[0.35em] text-muted">Praha 2 · Vinohrady</p>
+      <h1 class="hero-fade mx-auto flex flex-col items-center">
+        <img src="assets/logo.png" alt="CHu. STUDIO" width="160" height="160" decoding="async" class="h-32 w-32 rounded-full border border-white object-cover shadow-[0_0_0_1px_rgba(255,255,255,0.15),0_24px_48px_rgba(0,0,0,0.5)] md:h-40 md:w-40" />
+      </h1>
+      <p class="hero-fade mt-10 font-display text-xl text-white/90 sm:text-2xl md:text-3xl font-normal tracking-wide">Manikúra, pedikúra, řasy a obočí v srdci Vinohrad</p>
+      <p class="hero-fade mx-auto mt-8 max-w-2xl text-base leading-relaxed text-muted md:text-lg">Moderní beauty studio v Praze zaměřené na precizní péči, elegantní výsledky a pohodlnou online rezervaci.</p>
+      <div class="hero-fade mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row">
+        <a href="#rezervace" class="inline-flex min-w-[200px] items-center justify-center rounded-full bg-accent px-8 py-3.5 text-sm font-medium tracking-wide text-ink transition hover:bg-white hover:shadow-glow">Rezervovat termín</a>
+        <a href="#cenik" class="inline-flex min-w-[200px] items-center justify-center rounded-full border border-white/20 bg-transparent px-8 py-3.5 text-sm font-medium tracking-wide text-white transition hover:border-white/40 hover:bg-white/[0.05]">Zobrazit ceník</a>
+      </div>
+    </div>
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 text-muted">
+      <span class="block h-8 w-px mx-auto bg-gradient-to-b from-transparent via-white/30 to-transparent animate-pulse"></span>
+    </div>
+  </section>
+
+  <!-- Quick menu (Instagram highlights style) -->
+  <section class="border-b border-line bg-[#060606] py-9" aria-label="Rychlá navigace">
+    <div class="mx-auto max-w-6xl px-5 lg:px-8">
+      <div class="scrollbar-hide flex snap-x snap-mandatory gap-6 overflow-x-auto pb-1 pt-1 md:snap-none md:justify-center md:overflow-visible">
+        <a href="#o-studiu" class="quick-menu-item group flex w-[4.75rem] shrink-0 snap-center flex-col items-center focus:outline-none md:w-auto">
+          <span class="qm-circle">
+            <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          </span>
+          <span class="mt-2.5 max-w-[4.75rem] text-center text-[11px] font-medium leading-tight tracking-wide text-white/90">Informace</span>
+        </a>
+        <a href="#cenik" class="quick-menu-item group flex w-[4.75rem] shrink-0 snap-center flex-col items-center focus:outline-none md:w-auto">
+          <span class="qm-circle">
+            <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 00-2 2v8a2 2 0 002 2h16v-5"/><path d="M3 10h18"/><path d="M7 15h1M11 15h1"/></svg>
+          </span>
+          <span class="mt-2.5 max-w-[4.75rem] text-center text-[11px] font-medium leading-tight tracking-wide text-white/90">Ceník</span>
+        </a>
+        <a href="#nehty" class="quick-menu-item group flex w-[4.75rem] shrink-0 snap-center flex-col items-center focus:outline-none md:w-auto">
+          <span class="qm-circle">
+            <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.94 15.5 12 21l2.06-5.5L21 12l-5.5-2.06L12 3 9.94 8.5 3 12l5.94 3.5z"/></svg>
+          </span>
+          <span class="mt-2.5 max-w-[4.75rem] text-center text-[11px] font-medium leading-tight tracking-wide text-white/90">Nehty</span>
+        </a>
+        <a href="#rasy" class="quick-menu-item group flex w-[4.75rem] shrink-0 snap-center flex-col items-center focus:outline-none md:w-auto">
+          <span class="qm-circle">
+            <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10c.5-.3 1.2-.5 2-.5M16 10c.8 0 1.5.2 2 .5M5 13.5c.3.8.8 1.5 1.5 2M17.5 15.5c.7-.5 1.2-1.2 1.5-2"/></svg>
+          </span>
+          <span class="mt-2.5 max-w-[4.75rem] text-center text-[11px] font-medium leading-tight tracking-wide text-white/90">Řasy</span>
+        </a>
+        <a href="#oboci" class="quick-menu-item group flex w-[4.75rem] shrink-0 snap-center flex-col items-center focus:outline-none md:w-auto">
+          <span class="qm-circle">
+            <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14c2.2-2.8 5.5-4.5 8-4.5s5.8 1.7 8 4.5"/><path d="M6 12c1.8-1.2 3.8-2 6-2s4.2.8 6 2"/></svg>
+          </span>
+          <span class="mt-2.5 max-w-[4.75rem] text-center text-[11px] font-medium leading-tight tracking-wide text-white/90">Obočí</span>
+        </a>
+        <a href="#feedback" class="quick-menu-item group flex w-[4.75rem] shrink-0 snap-center flex-col items-center focus:outline-none md:w-auto">
+          <span class="qm-circle">
+            <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a4 4 0 01-4 4H8l-5 3V7a4 4 0 014-4h10a4 4 0 014 4v8z"/><path d="M8 9h8M8 13h5"/></svg>
+          </span>
+          <span class="mt-2.5 max-w-[4.75rem] text-center text-[11px] font-medium leading-tight tracking-wide text-white/90">Feedback</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- O studiu -->
+  <section id="o-studiu" class="scroll-mt-28 border-t border-line bg-surface py-24 px-5 lg:px-8">
+    <div class="mx-auto max-w-6xl">
+      <div class="reveal mb-16 max-w-3xl">
+        <h2 class="font-display text-4xl font-medium tracking-wide text-white md:text-5xl">O studiu</h2>
+        <p class="mt-6 text-lg leading-relaxed text-muted">Moderní nehtové studio v srdci krásných Vinohrad. Zaměřujeme se na manikúru, pedikúru, řasy, obočí a kosmetickou péči.</p>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="reveal group rounded-2xl border border-line bg-white/[0.02] p-6 transition hover:border-white/15 hover:bg-white/[0.04] hover:shadow-soft">
+          <p class="text-sm font-medium tracking-wide text-white">Profesionální tým</p>
+          <p class="mt-2 text-sm text-muted">Zkušené specialistky a konzistentní kvalita.</p>
+        </div>
+        <div class="reveal group rounded-2xl border border-line bg-white/[0.02] p-6 transition hover:border-white/15 hover:bg-white/[0.04] hover:shadow-soft">
+          <p class="text-sm font-medium tracking-wide text-white">Kvalitní péče</p>
+          <p class="mt-2 text-sm text-muted">Ověřené produkty a důraz na detail.</p>
+        </div>
+        <div class="reveal group rounded-2xl border border-line bg-white/[0.02] p-6 transition hover:border-white/15 hover:bg-white/[0.04] hover:shadow-soft">
+          <p class="text-sm font-medium tracking-wide text-white">Příjemné prostředí</p>
+          <p class="mt-2 text-sm text-muted">Klidné, čisté a stylové studio.</p>
+        </div>
+        <div class="reveal group rounded-2xl border border-line bg-white/[0.02] p-6 transition hover:border-white/15 hover:bg-white/[0.04] hover:shadow-soft">
+          <p class="text-sm font-medium tracking-wide text-white">Online rezervace</p>
+          <p class="mt-2 text-sm text-muted">Vyberte si termín kdykoli z telefonu.</p>
+        </div>
+        <div class="reveal group rounded-2xl border border-line bg-white/[0.02] p-6 transition hover:border-white/15 hover:bg-white/[0.04] hover:shadow-soft sm:col-span-2 lg:col-span-1">
+          <p class="text-sm font-medium tracking-wide text-white">Výhodná lokalita Praha 2</p>
+          <p class="mt-2 text-sm text-muted">Korunní, snadná dostupnost z centra i okolí.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Služby + ceník (jeden blok) -->
+  <section class="scroll-mt-28 border-t border-line bg-surface py-16 px-5 md:py-20 lg:px-8">
+    <div class="mx-auto max-w-6xl">
+      <div id="sluzby" class="scroll-mt-28 reveal mb-8 text-center md:mb-10 md:text-left">
+        <h2 class="font-display text-4xl font-medium tracking-wide text-white md:text-5xl">Služby a ceník</h2>
+        <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-muted md:mx-0 md:text-base">Vše podle kategorií na jednom místě. Finální cena dle délky a náročnosti — upřesníme při rezervaci.</p>
+      </div>
+      <div id="cenik" class="scroll-mt-28 grid gap-4 sm:gap-5 lg:grid-cols-2 xl:grid-cols-3">
+        <!-- Manikúra -->
+        <article id="nehty" class="reveal service-card flex scroll-mt-28 flex-col rounded-2xl border border-line bg-ink/40 p-5 transition duration-300 hover:border-white/12 hover:shadow-soft md:p-6">
+          <div class="flex items-start gap-3">
+            <div class="svc-icon-ring mb-0 shrink-0" aria-hidden="true">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.94 15.5 12 21l2.06-5.5L21 12l-5.5-2.06L12 3 9.94 8.5 3 12l5.94 3.5z"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 class="font-display text-xl text-white md:text-2xl">Manikúra</h3>
+              <p class="mt-1 text-xs leading-relaxed text-muted">Klasik, P-shine, O.P.I., Shellac / Gellac.</p>
+            </div>
+          </div>
+          <ul class="mt-4 divide-y divide-line/60 text-[13px] leading-snug text-muted">
+            <li class="flex justify-between gap-2 py-2"><span>Manikúra klasik</span><span class="shrink-0 tabular-nums text-white/90">400 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Manikúra P-shine</span><span class="shrink-0 tabular-nums text-white/90">520 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>S lakováním O.P.I.</span><span class="shrink-0 tabular-nums text-white/90">520 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Francie O.P.I.</span><span class="shrink-0 tabular-nums text-white/90">620 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Shellac / Gellac</span><span class="shrink-0 tabular-nums text-white/90">650 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Francie Shellac / Gellac</span><span class="shrink-0 tabular-nums text-white/90">750 Kč</span></li>
+          </ul>
+        </article>
+        <!-- Pedikúra -->
+        <article class="reveal service-card flex flex-col rounded-2xl border border-line bg-ink/40 p-5 transition duration-300 hover:border-white/12 hover:shadow-soft md:p-6">
+          <div class="flex items-start gap-3">
+            <div class="svc-icon-ring mb-0 shrink-0" aria-hidden="true">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 007-7c0-5-7-13-7-13S5 10 5 15a7 7 0 007 7z"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 class="font-display text-xl text-white md:text-2xl">Pedikúra</h3>
+              <p class="mt-1 text-xs leading-relaxed text-muted">Klasik, lakování, Footlogix.</p>
+            </div>
+          </div>
+          <ul class="mt-4 divide-y divide-line/60 text-[13px] leading-snug text-muted">
+            <li class="flex justify-between gap-2 py-2"><span>Pedikúra klasik</span><span class="shrink-0 tabular-nums text-white/90">540 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>S klasickým lakem O.P.I.</span><span class="shrink-0 tabular-nums text-white/90">640 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Francie O.P.I.</span><span class="shrink-0 tabular-nums text-white/90">690 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Shellac / Gellac</span><span class="shrink-0 tabular-nums text-white/90">740 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Footlogix klasik</span><span class="shrink-0 tabular-nums text-white/90">690 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Footlogix + Shellac / Gellac</span><span class="shrink-0 tabular-nums text-white/90">890 Kč</span></li>
+          </ul>
+        </article>
+        <!-- Modelace -->
+        <article class="reveal service-card flex flex-col rounded-2xl border border-line bg-ink/40 p-5 transition duration-300 hover:border-white/12 hover:shadow-soft md:p-6">
+          <div class="flex items-start gap-3">
+            <div class="svc-icon-ring mb-0 shrink-0" aria-hidden="true">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 4 4 .5-3 3 1 4.5L12 14l-4 2.5 1-4.5-3-3 4-.5 2-4z"/><path d="M8 21h8"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 class="font-display text-xl text-white md:text-2xl">Modelace nehtů</h3>
+              <p class="mt-1 text-xs leading-relaxed text-muted">Gel / akryl, doplnění, šablony.</p>
+            </div>
+          </div>
+          <ul class="mt-4 divide-y divide-line/60 text-[13px] leading-snug text-muted">
+            <li class="flex justify-between gap-2 py-2"><span>Gel / Akryl nové</span><span class="shrink-0 tabular-nums text-white/90">790 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Gel / Akryl doplnění</span><span class="shrink-0 tabular-nums text-white/90">690 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Modelace pomocí šablon</span><span class="shrink-0 tabular-nums text-white/90">+300 Kč</span></li>
+          </ul>
+        </article>
+        <!-- Řasy -->
+        <article id="rasy" class="reveal service-card flex scroll-mt-28 flex-col rounded-2xl border border-line bg-ink/40 p-5 transition duration-300 hover:border-white/12 hover:shadow-soft md:p-6">
+          <div class="flex items-start gap-3">
+            <div class="svc-icon-ring mb-0 shrink-0" aria-hidden="true">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 class="font-display text-xl text-white md:text-2xl">Řasy</h3>
+              <p class="mt-1 text-xs leading-relaxed text-muted">Lifting, řasa na řasu, volume.</p>
+            </div>
+          </div>
+          <ul class="mt-4 divide-y divide-line/60 text-[13px] leading-snug text-muted">
+            <li class="flex justify-between gap-2 py-2"><span>Lash Lifting s barvením</span><span class="shrink-0 tabular-nums text-white/90">890 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Řasa na řasu</span><span class="shrink-0 tabular-nums text-white/90">1150 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Doplnění do 2 týdnů</span><span class="shrink-0 tabular-nums text-white/90">750 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Volume 2D–3D / Hybrid nové</span><span class="shrink-0 tabular-nums text-white/90">1350 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Volume 4D–5D nové</span><span class="shrink-0 tabular-nums text-white/90">1500 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Barvení řas</span><span class="shrink-0 tabular-nums text-white/90">350 Kč</span></li>
+          </ul>
+        </article>
+        <!-- Obočí -->
+        <article id="oboci" class="reveal service-card flex scroll-mt-28 flex-col rounded-2xl border border-line bg-ink/40 p-5 transition duration-300 hover:border-white/12 hover:shadow-soft md:p-6">
+          <div class="flex items-start gap-3">
+            <div class="svc-icon-ring mb-0 shrink-0" aria-hidden="true">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14c2.2-2.8 5.5-4.5 8-4.5s5.8 1.7 8 4.5"/><path d="M6 12c1.8-1.2 3.8-2 6-2s4.2.8 6 2"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 class="font-display text-xl text-white md:text-2xl">Obočí</h3>
+              <p class="mt-1 text-xs leading-relaxed text-muted">Laminace, úprava, barvení, Henna.</p>
+            </div>
+          </div>
+          <ul class="mt-4 divide-y divide-line/60 text-[13px] leading-snug text-muted">
+            <li class="flex justify-between gap-2 py-2"><span>Laminace + úprava a barvení</span><span class="shrink-0 tabular-nums text-white/90">950 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Barvení obočí</span><span class="shrink-0 tabular-nums text-white/90">400 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Úprava obočí</span><span class="shrink-0 tabular-nums text-white/90">400 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Úprava obočí, horní ret</span><span class="shrink-0 tabular-nums text-white/90">500 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Úprava a barvení</span><span class="shrink-0 tabular-nums text-white/90">650 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Barvení Henna</span><span class="shrink-0 tabular-nums text-white/90">500 Kč</span></li>
+          </ul>
+        </article>
+        <!-- Kombo -->
+        <article class="reveal service-card flex flex-col rounded-2xl border border-line bg-ink/40 p-5 transition duration-300 hover:border-white/12 hover:shadow-soft md:p-6">
+          <div class="flex items-start gap-3">
+            <div class="svc-icon-ring mb-0 shrink-0" aria-hidden="true">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"/><path d="M5 19l1-3M19 19l-1-3"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 class="font-display text-xl text-white md:text-2xl">Kombo</h3>
+              <p class="mt-1 text-xs leading-relaxed text-muted">Výhodné kombinace služeb.</p>
+            </div>
+          </div>
+          <ul class="mt-4 divide-y divide-line/60 text-[13px] leading-snug text-muted">
+            <li class="flex justify-between gap-2 py-2"><span>Lash Lifting + laminace obočí</span><span class="shrink-0 tabular-nums text-white/90">1650 Kč</span></li>
+            <li class="flex justify-between gap-2 py-2"><span>Barvení obočí + řas</span><span class="shrink-0 tabular-nums text-white/90">650 Kč</span></li>
+          </ul>
+        </article>
+      </div>
+      <p class="reveal mt-8 max-w-2xl border-t border-line pt-6 text-xs text-muted md:text-sm">Ceník je orientační. Kompletní nabídka a rezervace probíhá online — <a href="#rezervace" class="font-medium text-white/80 underline-offset-2 transition hover:text-accent hover:underline">rezervovat termín</a>.</p>
+    </div>
+  </section>
+
+  <!-- Proč právě my -->
+  <section id="proc" class="border-t border-line py-24 px-5 lg:px-8">
+    <div class="mx-auto max-w-6xl">
+      <h2 class="reveal mb-16 text-center font-display text-4xl font-medium tracking-wide md:text-5xl">Proč právě my</h2>
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="reveal flex gap-4 rounded-2xl border border-line p-6 transition hover:border-white/12 hover:bg-white/[0.02]">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line text-accent">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+          </div>
+          <div>
+            <p class="font-medium text-white">Elegantní a moderní studio</p>
+            <p class="mt-1 text-sm text-muted">Minimalistický interiér a klidná atmosféra.</p>
+          </div>
+        </div>
+        <div class="reveal flex gap-4 rounded-2xl border border-line p-6 transition hover:border-white/12 hover:bg-white/[0.02]">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line text-accent">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M4 6h16v10H4V6zm2 4h12M8 18v2m8-2v2"/></svg>
+          </div>
+          <div>
+            <p class="font-medium text-white">Široká nabídka beauty služeb</p>
+            <p class="mt-1 text-sm text-muted">Nehty, řasy i obočí pod jednou střechou.</p>
+          </div>
+        </div>
+        <div class="reveal flex gap-4 rounded-2xl border border-line p-6 transition hover:border-white/12 hover:bg-white/[0.02]">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line text-accent">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+          <div>
+            <p class="font-medium text-white">Zkušený tým</p>
+            <p class="mt-1 text-sm text-muted">Specialistky s citem pro detail a styl.</p>
+          </div>
+        </div>
+        <div class="reveal flex gap-4 rounded-2xl border border-line p-6 transition hover:border-white/12 hover:bg-white/[0.02]">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line text-accent">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <div>
+            <p class="font-medium text-white">Pohodlná rezervace online</p>
+            <p class="mt-1 text-sm text-muted">Noona — výběr služby a času během chvilky.</p>
+          </div>
+        </div>
+        <div class="reveal flex gap-4 rounded-2xl border border-line p-6 transition hover:border-white/12 hover:bg-white/[0.02]">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line text-accent">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+          <div>
+            <p class="font-medium text-white">Skvělá lokalita na Vinohradech</p>
+            <p class="mt-1 text-sm text-muted">Korunní, snadno dostupné z celé Prahy.</p>
+          </div>
+        </div>
+        <div class="reveal flex gap-4 rounded-2xl border border-line p-6 transition hover:border-white/12 hover:bg-white/[0.02]">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line text-accent">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </div>
+          <div>
+            <p class="font-medium text-white">Individuální přístup</p>
+            <p class="mt-1 text-sm text-muted">Sladíme výsledek s vaším stylem a potřebami.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tým -->
+  <section id="tym" class="border-t border-line bg-surface py-24 px-5 lg:px-8">
+    <div class="mx-auto max-w-6xl">
+      <div class="reveal mb-16 text-center">
+        <h2 class="font-display text-4xl font-medium tracking-wide md:text-5xl">Náš tým</h2>
+        <p class="mx-auto mt-4 max-w-lg text-muted">Profesionálky, které tvoří atmosféru CHu. STUDIO.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        <div class="reveal group text-center">
+          <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-line bg-gradient-to-b from-white/[0.08] to-transparent font-display text-lg tracking-widest text-white transition duration-300 group-hover:border-accent/40 group-hover:shadow-glow md:h-28 md:w-28 md:text-xl">LH</div>
+          <p class="mt-4 text-sm font-medium text-white">Lili Huyen</p>
+        </div>
+        <div class="reveal group text-center">
+          <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-line bg-gradient-to-b from-white/[0.08] to-transparent font-display text-lg tracking-widest text-white transition duration-300 group-hover:border-accent/40 group-hover:shadow-glow md:h-28 md:w-28 md:text-xl">DT</div>
+          <p class="mt-4 text-sm font-medium text-white">Dung Trinh</p>
+        </div>
+        <div class="reveal group text-center">
+          <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-line bg-gradient-to-b from-white/[0.08] to-transparent font-display text-lg tracking-widest text-white transition duration-300 group-hover:border-accent/40 group-hover:shadow-glow md:h-28 md:w-28 md:text-xl">TL</div>
+          <p class="mt-4 text-sm font-medium text-white">Trang Luu</p>
+        </div>
+        <div class="reveal group text-center">
+          <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-line bg-gradient-to-b from-white/[0.08] to-transparent font-display text-lg tracking-widest text-white transition duration-300 group-hover:border-accent/40 group-hover:shadow-glow md:h-28 md:w-28 md:text-xl">BH</div>
+          <p class="mt-4 text-sm font-medium text-white">Bao Hoai</p>
+        </div>
+        <div class="reveal group text-center">
+          <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-line bg-gradient-to-b from-white/[0.08] to-transparent font-display text-lg tracking-widest text-white transition duration-300 group-hover:border-accent/40 group-hover:shadow-glow md:h-28 md:w-28 md:text-xl">R</div>
+          <p class="mt-4 text-sm font-medium text-white">Ryan</p>
+        </div>
+        <div class="reveal group text-center">
+          <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-line bg-gradient-to-b from-white/[0.08] to-transparent font-display text-lg tracking-widest text-white transition duration-300 group-hover:border-accent/40 group-hover:shadow-glow md:h-28 md:w-28 md:text-xl">KG</div>
+          <p class="mt-4 text-sm font-medium text-white">Karina Giang</p>
+        </div>
+        <div class="reveal group text-center">
+          <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-line bg-gradient-to-b from-white/[0.08] to-transparent font-display text-lg tracking-widest text-white transition duration-300 group-hover:border-accent/40 group-hover:shadow-glow md:h-28 md:w-28 md:text-xl">H</div>
+          <p class="mt-4 text-sm font-medium text-white">Hani</p>
+        </div>
+        <div class="reveal group text-center">
+          <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-line bg-gradient-to-b from-white/[0.08] to-transparent font-display text-lg tracking-widest text-white transition duration-300 group-hover:border-accent/40 group-hover:shadow-glow md:h-28 md:w-28 md:text-xl">SA</div>
+          <p class="mt-4 text-sm font-medium text-white">Sofia Anh</p>
+        </div>
+        <div class="reveal group text-center">
+          <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-line bg-gradient-to-b from-white/[0.08] to-transparent font-display text-lg tracking-widest text-white transition duration-300 group-hover:border-accent/40 group-hover:shadow-glow md:h-28 md:w-28 md:text-xl">RN</div>
+          <p class="mt-4 text-sm font-medium text-white">Rosa Nhi</p>
+        </div>
+        <div class="reveal group text-center">
+          <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-line bg-gradient-to-b from-white/[0.08] to-transparent font-display text-lg tracking-widest text-white transition duration-300 group-hover:border-accent/40 group-hover:shadow-glow md:h-28 md:w-28 md:text-xl">DA</div>
+          <p class="mt-4 text-sm font-medium text-white">Diana Anh</p>
+        </div>
+        <div class="reveal group text-center">
+          <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-line bg-gradient-to-b from-white/[0.08] to-transparent font-display text-lg tracking-widest text-white transition duration-300 group-hover:border-accent/40 group-hover:shadow-glow md:h-28 md:w-28 md:text-xl">M</div>
+          <p class="mt-4 text-sm font-medium text-white">Mariana</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recenze / Feedback -->
+  <section id="feedback" class="scroll-mt-28 border-t border-line py-24 px-5 lg:px-8">
+    <div class="mx-auto max-w-6xl">
+      <div class="reveal mb-12 text-center">
+        <h2 class="font-display text-4xl font-medium tracking-wide md:text-5xl">Důvěra a komunita</h2>
+        <p class="mx-auto mt-6 max-w-2xl text-muted leading-relaxed">Studio CHu. STUDIO si získalo silnou komunitu klientek díky kvalitní práci, příjemnému prostředí a důrazu na detail.</p>
+      </div>
+      <div class="reveal mb-14 grid gap-6 sm:grid-cols-3">
+        <div class="rounded-2xl border border-line bg-surface p-8 text-center">
+          <p class="font-display text-3xl text-white">14,2 tis.</p>
+          <p class="mt-2 text-xs uppercase tracking-widest text-muted">sledujících na Instagramu</p>
+        </div>
+        <div class="rounded-2xl border border-line bg-surface p-8 text-center">
+          <p class="font-display text-3xl text-white">418</p>
+          <p class="mt-2 text-xs uppercase tracking-widest text-muted">příspěvků</p>
+        </div>
+        <div class="rounded-2xl border border-line bg-surface p-8 text-center">
+          <p class="font-display text-3xl text-white">900+</p>
+          <p class="mt-2 text-xs uppercase tracking-widest text-muted">hodnocení · silná klientela</p>
+        </div>
+      </div>
+      <div class="grid gap-6 md:grid-cols-3">
+        <blockquote class="reveal rounded-2xl border border-line p-6 text-sm leading-relaxed text-muted">
+          <p class="text-white/90">„Krásné prostředí, perfektní práce a milý přístup.“</p>
+          <footer class="mt-4 text-xs uppercase tracking-wider text-muted">— Klientka</footer>
+        </blockquote>
+        <blockquote class="reveal rounded-2xl border border-line p-6 text-sm leading-relaxed text-muted">
+          <p class="text-white/90">„Online rezervace je rychlá a všechno bylo bez problémů.“</p>
+          <footer class="mt-4 text-xs uppercase tracking-wider text-muted">— Klientka</footer>
+        </blockquote>
+        <blockquote class="reveal rounded-2xl border border-line p-6 text-sm leading-relaxed text-muted">
+          <p class="text-white/90">„Jedno z nejhezčích beauty studií na Vinohradech.“</p>
+          <footer class="mt-4 text-xs uppercase tracking-wider text-muted">— Klientka</footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- Instagram -->
+  <section id="instagram" class="border-t border-line bg-surface py-16 px-5 md:py-20 lg:px-8">
+    <div class="mx-auto max-w-6xl">
+      <div class="reveal flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
+        <div>
+          <h2 class="font-display text-4xl font-medium tracking-wide md:text-5xl">Sledujte nás na Instagramu</h2>
+          <p class="mt-4 text-lg text-accent">@chu.studioprg</p>
+        </div>
+        <a href="https://instagram.com/chu.studioprg" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/[0.04] px-8 py-3 text-sm font-medium tracking-wide transition hover:border-white/35 hover:bg-white/[0.08]">Otevřít Instagram</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rezervace -->
+  <section id="rezervace" class="border-t border-line py-28 px-5 lg:px-8">
+    <div class="reveal mx-auto max-w-3xl rounded-3xl border border-line bg-gradient-to-b from-white/[0.04] to-transparent p-10 text-center shadow-soft md:p-16">
+      <h2 class="font-display text-3xl font-medium tracking-wide text-white md:text-4xl">Rezervujte si svůj termín online</h2>
+      <p class="mx-auto mt-6 max-w-lg text-muted leading-relaxed">Vyberte si službu a pohodlně si rezervujte termín během chvilky.</p>
+      <div class="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
+        <a href="https://noona.app/chustudioprg" target="_blank" rel="noopener noreferrer" class="inline-flex w-full max-w-xs items-center justify-center rounded-full bg-accent px-8 py-4 text-sm font-semibold tracking-wide text-ink transition hover:bg-white hover:shadow-glow sm:w-auto">Rezervovat přes Noonu</a>
+        <a href="tel:+420608886565" class="inline-flex w-full max-w-xs items-center justify-center rounded-full border border-white/20 py-4 text-sm font-medium tracking-wide text-white transition hover:border-white/35 hover:bg-white/[0.05] sm:w-auto sm:px-8">Zavolat do studia</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Kontakt -->
+  <section id="kontakt" class="border-t border-line bg-surface py-24 px-5 lg:px-8">
+    <div class="mx-auto max-w-6xl">
+      <h2 class="reveal mb-14 font-display text-4xl font-medium tracking-wide md:text-5xl">Kontakt</h2>
+      <div class="grid gap-6 lg:grid-cols-2">
+        <div class="reveal space-y-4">
+          <div class="rounded-2xl border border-line p-6 transition hover:border-white/12">
+            <p class="text-xs uppercase tracking-widest text-muted">Název</p>
+            <p class="mt-2 font-display text-xl text-white">CHu. STUDIO</p>
+          </div>
+          <div class="rounded-2xl border border-line p-6 transition hover:border-white/12">
+            <p class="text-xs uppercase tracking-widest text-muted">Adresa</p>
+            <p class="mt-2 text-white">Korunní 1310/56, Praha 2, Vinohrady</p>
+          </div>
+          <div class="rounded-2xl border border-line p-6 transition hover:border-white/12">
+            <p class="text-xs uppercase tracking-widest text-muted">Telefon</p>
+            <a href="tel:+420608886565" class="mt-2 block text-white transition hover:text-accent">+420 608 886 565</a>
+          </div>
+          <div class="rounded-2xl border border-line p-6 transition hover:border-white/12">
+            <p class="text-xs uppercase tracking-widest text-muted">Instagram</p>
+            <a href="https://instagram.com/chu.studioprg" target="_blank" rel="noopener noreferrer" class="mt-2 block text-white transition hover:text-accent">@chu.studioprg</a>
+          </div>
+          <div class="rounded-2xl border border-line p-6 transition hover:border-white/12">
+            <p class="text-xs uppercase tracking-widest text-muted">Rezervace</p>
+            <p class="mt-2 text-white">Noona — online kalendář</p>
+            <a href="https://noona.app/chustudioprg" target="_blank" rel="noopener noreferrer" class="mt-1 inline-block text-sm text-muted transition hover:text-accent">noona.app/chustudioprg</a>
+          </div>
+          <div class="rounded-2xl border border-line p-6 transition hover:border-white/12">
+            <p class="text-xs uppercase tracking-widest text-muted">Web</p>
+            <a href="https://chustudio.cz" target="_blank" rel="noopener noreferrer" class="mt-2 inline-block text-white transition hover:text-accent">chustudio.cz</a>
+          </div>
+        </div>
+        <div class="reveal flex flex-col overflow-hidden rounded-2xl border border-line bg-black">
+          <div
+            id="chu-map"
+            class="aspect-[4/3] min-h-[280px] w-full min-w-0 sm:min-h-[360px] sm:aspect-auto sm:h-[420px]"
+            role="region"
+            aria-label="Interaktivní mapa — CHu. STUDIO, Korunní 1310/56, Praha 2"
+          ></div>
+          <div class="flex flex-col gap-3 border-t border-line bg-surface px-4 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6">
+            <p class="text-sm text-muted">Interaktivní mapa (posun, zoom +/−). Značka ukazuje přibližné místo na Korunní — navigaci otevřete v Google Maps.</p>
+            <div class="flex flex-wrap gap-4">
+              <a
+                href="https://www.google.com/maps/search/?api=1&amp;query=Korunn%C3%AD%201310%2F56%2C%20Praha%202%20Vinohrady"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-sm font-medium text-white underline-offset-4 transition hover:text-accent hover:underline"
+                >Navigovat (Google Maps)</a
+              >
+              <a
+                href="https://www.openstreetmap.org/?mlat=50.0756&amp;mlon=14.4513&amp;zoom=17"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-sm font-medium text-muted underline-offset-4 transition hover:text-white hover:underline"
+                >Otevřít v OpenStreetMap</a
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-line py-12 px-5 lg:px-8">
+    <div class="mx-auto max-w-6xl flex flex-col items-center justify-between gap-8 text-center text-sm text-muted md:flex-row md:text-left">
+      <div class="flex flex-col items-center md:flex-row md:items-center md:gap-5">
+        <img src="assets/logo.png" alt="CHu. STUDIO" width="48" height="48" decoding="async" class="h-12 w-12 rounded-full border border-white object-cover opacity-95" />
+        <div class="mt-4 md:mt-0">
+          <p class="font-display text-lg tracking-wide text-white">CHu. STUDIO</p>
+          <p class="mt-1">Korunní 1310/56, Praha 2</p>
+          <a href="tel:+420608886565" class="mt-2 block transition hover:text-white">+420 608 886 565</a>
+        </div>
+      </div>
+      <div class="flex flex-wrap justify-center gap-6 md:justify-end">
+        <a href="https://instagram.com/chu.studioprg" target="_blank" rel="noopener noreferrer" class="transition hover:text-white">Instagram</a>
+        <a href="https://noona.app/chustudioprg" target="_blank" rel="noopener noreferrer" class="transition hover:text-white">Noona</a>
+        <a href="https://chustudio.cz" target="_blank" rel="noopener noreferrer" class="transition hover:text-white">chustudio.cz</a>
+      </div>
+    </div>
+    <p class="mx-auto mt-10 max-w-6xl text-center text-xs text-muted/80">Demo koncept webové prezentace.</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    (function () {
+      var reveals = document.querySelectorAll('.reveal');
+      var observer = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+            }
+          });
+        },
+        { root: null, rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
+      );
+      reveals.forEach(function (el) { observer.observe(el); });
+
+      var menuBtn = document.getElementById('menuBtn');
+      var mobileNav = document.getElementById('mobileNav');
+      if (menuBtn && mobileNav) {
+        menuBtn.addEventListener('click', function () {
+          mobileNav.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-link').forEach(function (link) {
+          link.addEventListener('click', function () {
+            mobileNav.classList.add('hidden');
+          });
+        });
+      }
+
+      var mapEl = document.getElementById('chu-map');
+      var mapReady = false;
+      function initChuMap() {
+        if (mapReady || !mapEl || typeof L === 'undefined') return;
+        mapReady = true;
+        var lat = 50.0756;
+        var lon = 14.4513;
+        var map = L.map(mapEl, {
+          scrollWheelZoom: false,
+          zoomControl: true,
+          attributionControl: true,
+        }).setView([lat, lon], 16);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
+          subdomains: 'abcd',
+          maxZoom: 20,
+        }).addTo(map);
+        var icon = L.divIcon({
+          className: 'chu-map-marker-wrap',
+          html: '<div class="chu-map-marker"></div>',
+          iconSize: [38, 38],
+          iconAnchor: [19, 19],
+        });
+        L.marker([lat, lon], { icon: icon })
+          .addTo(map)
+          .bindPopup('<strong>CHu. STUDIO</strong><br>Korunní 1310/56<br>Praha 2 · Vinohrady');
+        map.once('click', function () {
+          map.scrollWheelZoom.enable();
+        });
+        requestAnimationFrame(function () {
+          map.invalidateSize();
+        });
+        setTimeout(function () {
+          map.invalidateSize();
+        }, 350);
+      }
+      if (mapEl) {
+        var mapObs = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                initChuMap();
+                mapObs.disconnect();
+              }
+            });
+          },
+          { root: null, rootMargin: '100px 0px', threshold: 0 }
+        );
+        mapObs.observe(mapEl);
+      }
+    })();
+  </script>
+</body>
+</html>
